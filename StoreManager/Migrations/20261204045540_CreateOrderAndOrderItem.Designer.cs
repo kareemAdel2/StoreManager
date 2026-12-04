@@ -12,8 +12,8 @@ using StoreManager.Data;
 namespace StoreManager.Migrations;
 
 [DbContext(typeof(StoreDbContext))]
-[Migration("20261128161231_AddCategoryAndProductValidation")]
-partial class _20261128161231_AddCategoryAndProductValidation
+[Migration("20261204045540_CreateOrderAndOrderItem")]
+partial class _20261204045540_CreateOrderAndOrderItem
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -34,7 +34,6 @@ partial class _20261128161231_AddCategoryAndProductValidation
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<string>("Description")
-                    .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
@@ -46,6 +45,54 @@ partial class _20261128161231_AddCategoryAndProductValidation
                 b.HasKey("Id");
 
                 b.ToTable("Categories");
+            });
+
+        modelBuilder.Entity("StoreManager.Models.Order", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("OrderDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Orders");
+            });
+
+        modelBuilder.Entity("StoreManager.Models.OrderItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("OrderItems");
             });
 
         modelBuilder.Entity("StoreManager.Models.Product", b =>
@@ -75,6 +122,25 @@ partial class _20261128161231_AddCategoryAndProductValidation
                 b.ToTable("Products");
             });
 
+        modelBuilder.Entity("StoreManager.Models.OrderItem", b =>
+            {
+                b.HasOne("StoreManager.Models.Order", "Order")
+                    .WithMany("OrderItems")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("StoreManager.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Order");
+
+                b.Navigation("Product");
+            });
+
         modelBuilder.Entity("StoreManager.Models.Product", b =>
             {
                 b.HasOne("StoreManager.Models.Category", "Category")
@@ -89,6 +155,11 @@ partial class _20261128161231_AddCategoryAndProductValidation
         modelBuilder.Entity("StoreManager.Models.Category", b =>
             {
                 b.Navigation("products");
+            });
+
+        modelBuilder.Entity("StoreManager.Models.Order", b =>
+            {
+                b.Navigation("OrderItems");
             });
 #pragma warning restore 612, 618
     }

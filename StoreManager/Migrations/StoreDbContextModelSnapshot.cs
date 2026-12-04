@@ -16,7 +16,7 @@ partial class StoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129054855_FixCategory";
+    public override string LastMigrationId => "20261204045540_CreateOrderAndOrderItem";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,6 +49,54 @@ partial class StoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Categories");
             });
 
+        modelBuilder.Entity("StoreManager.Models.Order", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("OrderDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Orders");
+            });
+
+        modelBuilder.Entity("StoreManager.Models.OrderItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("OrderItems");
+            });
+
         modelBuilder.Entity("StoreManager.Models.Product", b =>
             {
                 b.Property<Guid>("Id")
@@ -76,6 +124,25 @@ partial class StoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Products");
             });
 
+        modelBuilder.Entity("StoreManager.Models.OrderItem", b =>
+            {
+                b.HasOne("StoreManager.Models.Order", "Order")
+                    .WithMany("OrderItems")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("StoreManager.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Order");
+
+                b.Navigation("Product");
+            });
+
         modelBuilder.Entity("StoreManager.Models.Product", b =>
             {
                 b.HasOne("StoreManager.Models.Category", "Category")
@@ -90,6 +157,11 @@ partial class StoreDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("StoreManager.Models.Category", b =>
             {
                 b.Navigation("products");
+            });
+
+        modelBuilder.Entity("StoreManager.Models.Order", b =>
+            {
+                b.Navigation("OrderItems");
             });
 #pragma warning restore 612, 618
     }

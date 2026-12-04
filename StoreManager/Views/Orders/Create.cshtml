@@ -1,0 +1,40 @@
+﻿@model CreateOrderRequest
+@{
+    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+}
+
+<h2>إنشاء أوردر جديد</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>المنتج</th>
+                <th>الكمية</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <select name="Items[0].ProductId" class="form-select">
+                        <option value="">-- اختر منتج --</option>
+                        @foreach (var product in products)
+                        {
+                            <option value="@product.Id">@product.Name</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="Items[0].Quantity" value="1" min="1" class="form-control" />
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">حفظ الأوردر</button>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</form>

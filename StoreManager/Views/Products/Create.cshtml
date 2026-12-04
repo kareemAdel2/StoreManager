@@ -23,6 +23,12 @@
     </div>
 
     <div class="mb-3">
+        <label asp-for="StockQuantity" class="form-label">الكمية في المخزون</label>
+        <input asp-for="StockQuantity" type="number" min="0" class="form-control" />
+        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="CategoryId" class="form-label">القسم</label>
         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
             <option value="">-- اختر القسم --</option>

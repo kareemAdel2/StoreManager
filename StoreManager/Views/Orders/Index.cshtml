@@ -1,0 +1,48 @@
+﻿@model IEnumerable<Order>
+
+<h2>قائمة الأوردرات</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">إنشاء أوردر جديد</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">لا توجد أوردرات مسجلة حتى الآن.</div>
+}
+else
+{
+    @foreach (var order in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>أوردر رقم #@order.Id</strong> |
+                <span>التاريخ: @order.OrderDate.ToString("yyyy-MM-dd HH:mm")</span> |
+                <strong>الإجمالي: @order.TotalAmount</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الكمية</th>
+                            <th>سعر الوحدة</th>
+                            <th>الإجمالي الفرعي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <tr>
+                                <td>@(item.Product?.Name ?? item.ProductId.ToString())</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice</td>
+                                <td>@(item.Quantity * item.UnitPrice)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
